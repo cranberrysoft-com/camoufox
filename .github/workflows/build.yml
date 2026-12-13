@@ -6,6 +6,11 @@ on:
     tags:
       - "*"
 
+# Explicit token scope: the release step publishes a GitHub release with GITHUB_TOKEN,
+# so this workflow needs contents: write and nothing else.
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
