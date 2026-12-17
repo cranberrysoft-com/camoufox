@@ -105,6 +105,19 @@ jobs:
           make mozbootstrap
           mkdir -p dist
 
+      - name: Pin Rust below 1.98
+        # mach bootstrap installs the latest stable Rust. rustc 1.98 added
+        # `*-oe-linux-*` targets, and Firefox 152's rust.configure then cannot
+        # pick a host target ("Don't know how to translate x86_64-pc-linux-gnu
+        # for rustc"). Upstream fixed it later (Firefox bug 2068205); until the
+        # fork moves to a Firefox release with that fix, build with 1.97.
+        # Firefox 152 needs at least 1.90 (MINIMUM_RUST_VERSION).
+        run: |
+          ~/.cargo/bin/rustup toolchain install 1.97.0 --profile minimal \
+            --target aarch64-unknown-linux-gnu,i686-unknown-linux-gnu
+          ~/.cargo/bin/rustup default 1.97.0
+          ~/.cargo/bin/rustc --version
+
       - name: Create swap space
         # 32G, not 16G: libxul/Rust link peaks past 16G RAM + 16G swap and the
         # runner OOM-kills the build (daijro/camoufox#662, fix 3)
